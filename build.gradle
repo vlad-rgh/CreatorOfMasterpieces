@@ -1,0 +1,67 @@
+plugins { id 'java' }
+
+version = '0.4.4'
+def gameVersion = 'v160.9'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+sourceSets {
+    main.java.srcDirs = ['src']
+    main.resources.srcDirs = ['assets']
+    test.java.srcDirs = ['verification']
+}
+
+// The desktop game supplies Arc and Mindustry at runtime.
+repositories {
+    ivy {
+        url = uri('https://github.com/')
+        patternLayout { artifact('[organisation]/[module]/releases/download/[revision]/dependencies.jar') }
+        metadataSources { artifact() }
+        content { includeModule('Anuken', 'Mindustry') }
+    }
+}
+
+configurations.testImplementation.extendsFrom(configurations.compileOnly)
+
+dependencies {
+    if (project.hasProperty('gameJar')) {
+        compileOnly files(project.property('gameJar'))
+    } else if (file('libs/dependencies.jar').isFile()) {
+        compileOnly files('libs/dependencies.jar')
+    } else {
+        compileOnly "Anuken:Mindustry:${gameVersion}"
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+tasks.jar {
+    archiveFileName = "CreatorOfMasterpieces.jar"
+    from('mod.hjson')
+}
+tasks.register('verifyPreview', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'PreviewTest'
+}
+tasks.test { enabled = false }
+tasks.check { dependsOn 'verifyPreview' }
+
+tasks.register('verifyExport', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'ExportTest'
+}
+tasks.check { dependsOn 'verifyExport' }
+
+tasks.register('verifyGif', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'GifTest'
+}
+tasks.check { dependsOn 'verifyGif' }

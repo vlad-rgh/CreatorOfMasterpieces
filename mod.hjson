@@ -1,0 +1,10 @@
+name: creator-of-masterpieces
+displayName: "CON — Creator of Masterpieces"
+author: con
+version: 0.4.4
+main: conmod.Masterpieces
+java: true
+hidden: true
+minGameVersion: 160.9
+subtitle: "Media to schematics"
+description: "Turn a picture or animation into a Mindustry schematic.\n\n1. Open Create a Masterpiece from the main menu or Schematics.\n2. Choose a PNG, JPEG, GIF or MP4 file.\n3. Start with Balanced, Large Logic Display and Fit to one screen.\n4. Click Create schematic, check the preview and click Save.\n5. On a map, press T, build the entire schematic and unpause.\n\nMP4 import requires FFmpeg. On Windows, put ffmpeg.exe in C:/ffmpeg/ or add its folder to PATH. Import up to 10 seconds without sound. Pictures, GIFs and saved schematics work without FFmpeg."
