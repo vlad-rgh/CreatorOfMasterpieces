@@ -19,7 +19,7 @@ Please check [existing issues](https://github.com/vlad-rgh/CreatorOfMasterpieces
 3. Choose an image. Start with Balanced, Large Logic Display and Fit to one screen.
 4. Create the schematic, check the preview and save. Open Schematics on a map and build all blocks. Unpause to run the processors.
 
-PNG, JPEG, GIF and playback of existing schematics require no FFmpeg. For MP4 only, install [FFmpeg](https://ffmpeg.org/download.html) in PATH or put ffmpeg.exe in C:/ffmpeg/ on Windows. Restart Steam and the game after changing PATH. Video import is limited to 10 seconds, 128 MiB, 12 fps and 480 pixels on the longer side. No audio.
+PNG, JPEG, GIF and playback of existing schematics require no FFmpeg. For MP4 on Windows x64, import [CON FFmpeg Library](https://github.com/vlad-rgh/CON-FFmpeg-Library) and restart. Alternatively, install [FFmpeg](https://ffmpeg.org/download.html) in PATH or put ffmpeg.exe in C:/ffmpeg/ on Windows. Restart Steam and the game after changing PATH. Video import is limited to 10 seconds, 128 MiB, 12 fps and 480 pixels on the longer side. No audio.
 
 ## Hyper processors
 

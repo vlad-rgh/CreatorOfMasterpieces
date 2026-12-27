@@ -13,14 +13,37 @@ public final class Video {
         if(b<0)throw new EOFException();
         return s.toString();
     }
-    static String executable(){
-        if(File.separatorChar=='\\'){
-            for(String path:new String[]{"C:/ffmpeg/ffmpeg.exe","C:/ffmpeg/bin/ffmpeg.exe"}){
-                File exe=new File(path);
-                if(exe.isFile())return exe.getAbsolutePath();
-            }
+    private static volatile Object library;
+    public static void connect(Object mod){
+        library=null;
+        if(mod==null)return;
+        try{
+            if(Boolean.TRUE.equals(mod.getClass().getMethod("supported").invoke(mod)))library=mod;
+        }catch(ReflectiveOperationException ignored){}
+    }
+    private static String system(){
+        boolean windows=File.separatorChar=='\\';
+        if(windows)for(String path:new String[]{"C:/ffmpeg/ffmpeg.exe","C:/ffmpeg/bin/ffmpeg.exe"}){
+            File exe=new File(path);
+            if(exe.isFile() && exe.canExecute())return exe.getAbsolutePath();
         }
-        return "ffmpeg";
+        for(String dir:System.getenv().getOrDefault("PATH","").split(File.pathSeparator)){
+            File exe=new File(dir,windows?"ffmpeg.exe":"ffmpeg");
+            if(exe.isAbsolute() && exe.isFile() && exe.canExecute())return exe.getAbsolutePath();
+        }
+        return null;
+    }
+    public static String status(){
+        return system()!=null?"ffSystem":library!=null?"ffBundled":"ffMissing";
+    }
+    static String executable() throws IOException{
+        String path=system();
+        if(path!=null)return path;
+        Object provider=library;
+        if(provider!=null)try{
+            return (String)provider.getClass().getMethod("executable").invoke(provider);
+        }catch(ReflectiveOperationException e){throw new IOException("ffmpeg",e);}
+        throw new IOException("ffmpeg");
     }
     public static Gif read(File file)throws Exception{
         if(file.length()>128L*1024*1024)throw new IOException("videoLimit");

@@ -90,6 +90,11 @@ public final class Editor extends BaseDialog {
         options.top().margin(14);
         options.defaults().growX().padBottom(6);
         options.button(text("pick"),Icon.fileImage,this::choose).height(48).disabled(b -> busy).row();
+        String ff=Video.status();
+        if(ff.equals("ffMissing")){
+            options.button(text(ff),()->Core.app.openURI("https://github.com/vlad-rgh/CON-FFmpeg-Library/releases"))
+                .height(42).name("ffLibrary").row();
+        }else options.add(text(ff)).left().color(arc.graphics.Color.green).row();
         options.add(text("presets")).left().color(Pal.accent).padTop(8).row();
         options.table(t->{
             for(int i=0;i<4;i++){
@@ -513,13 +518,13 @@ public final class Editor extends BaseDialog {
             key="ffmpeg".equals(err.getMessage())?"ffmpeg":"videoLimit".equals(err.getMessage())?"videoLimit":"videoError";
         else if(file.extension().equalsIgnoreCase("gif") && phase.equals("decode"))
             key="gifLimit".equals(err.getMessage())?"gifLimit":"gifBroken";
-        Log.err("[CON 0.4.4] " + phase + " / " + file.name());
+        Log.err("[CON 0.5.0] " + phase + " / " + file.name());
         Log.err(err);
         String detail=err.getMessage();
         if(detail==null || detail.isBlank() || key.equals("access")) detail=err.getClass().getSimpleName();
         detail=detail.replace('\n',' ').replace('\r',' ');
         if(detail.length()>180) detail=detail.substring(0,177)+"...";
         Vars.ui.showErrorMessage(text(key)+"\n"+file.name().replace("[","[[")+
-            "\n[lightgray]CON 0.4.4 / "+phase+" / "+detail.replace("[","[[")+"[]");
+            "\n[lightgray]CON 0.5.0 / "+phase+" / "+detail.replace("[","[[")+"[]");
     }
 }

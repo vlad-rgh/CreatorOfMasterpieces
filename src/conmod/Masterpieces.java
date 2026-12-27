@@ -29,6 +29,8 @@ public final class Masterpieces extends Mod {
                 self.meta.description = text("modDescription");
             }
             if (Vars.headless || Vars.mobile) return;
+            var ff=Vars.mods.getMod("con-ffmpeg-library");
+            conmod.animation.Video.connect(ff!=null && ff.enabled()?ff.main:null);
             List<Screen> screens = new ArrayList<>();
             for(String name : List.of("logic-display", "large-logic-display", "tile-logic-display",
                                       "canvas", "large-canvas")) {
