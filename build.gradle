@@ -1,6 +1,6 @@
 plugins { id 'java' }
 
-version = '0.5.0'
+version = '0.7.1'
 def gameVersion = 'v160.9'
 
 java {

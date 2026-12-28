@@ -105,7 +105,8 @@ public final class Placement {
     public void place(Seq<Stile> tiles,LogicBlock micro,LogicBlock logic){
         // Give the most constrained central displays first choice.
         jobs.sort(Comparator.comparingInt(this::depth).reversed());
-        for(Job j:jobs){
+        for(int pos=0;pos<jobs.size();pos++){
+            Job j=jobs.set(pos,null);
             Spot s=find(j,micro);
             if(s==null) s=find(j,logic);
             if(s==null) throw new IllegalArgumentException("space");

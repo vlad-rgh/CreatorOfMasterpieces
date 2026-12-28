@@ -1,4 +1,4 @@
-name: Build CON
+name: Build CON / Сборка CON
 on:
   push:
     branches: [main]

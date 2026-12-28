@@ -54,7 +54,6 @@ final class AnimationPanel {
         loop=file.repeat();
         similar=false;
         gif=file.merge(false);
-        controls.add(text("animation")).left().color(Pal.accent).padTop(6).row();
         controls.table(t->{
             t.button("-",()->speed(-1)).size(42).name("fps-").disabled(b->locked() || rate==0);
             t.button("",()->{if(rate!=0){rate=0;elapsed=0;changed.run();}}).height(42).growX().minWidth(0)

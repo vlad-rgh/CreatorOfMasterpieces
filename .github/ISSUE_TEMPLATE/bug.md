@@ -13,6 +13,11 @@ English or Russian is welcome. Можно писать по-русски.
 **Input and settings / Файл и настройки**
 Format, dimensions, duration, display, grid, preset, processor / Формат, размер, длительность, экран, сетка, пресет, процессор
 
+**For seamless displays / Для бесшовных дисплеев**
+Single player, host or client? Which CON builds do viewers use? Does it happen after rejoining?
+
+Одиночная игра, хост или клиент? Какие версии CON у зрителей? Повторяется ли проблема после перезахода?
+
 **Steps / Шаги для повторения**
 1.
 

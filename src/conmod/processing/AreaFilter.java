@@ -9,7 +9,7 @@ public final class AreaFilter {
 
     public static int[] reduce(int sw,int sh,int w,int h,Pixel pixel){
         if(w<1 || h<1 || w>sw || h>sh || (long)sw*sh>100_000_000L ||
-           (long)w*h>4_000_000L) throw new IllegalArgumentException("dimensions");
+           (long)w*h>4_145_296L) throw new IllegalArgumentException("dimensions");
         int[] out=new int[w*h];
         // Intersections are measured in units of 1/w and 1/h of a source pixel.
         long area=(long)sw*sh;

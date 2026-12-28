@@ -50,7 +50,7 @@ public record SourceImage(String name, int width, int height, int thumbW, int th
             int tw = Math.max(1, (int)Math.round(w * scale));
             int th = Math.max(1, (int)Math.round(h * scale));
             if(outW>0 && outH>0){
-                if((long)outW*outH>4_000_000L) throw new IOException("Output too large");
+                if((long)outW*outH>4_145_296L) throw new IOException("Output too large");
                 tw=outW;
                 th=outH;
             }

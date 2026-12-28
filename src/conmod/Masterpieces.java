@@ -39,6 +39,8 @@ public final class Masterpieces extends Mod {
                     int pixels = b instanceof LogicDisplay d ? d.displaySize :
                                  b instanceof CanvasBlock c ? c.canvasSize : 0;
                     if(pixels > 0 && b.size > 0) {
+                        if(b instanceof TileableLogicDisplay panel && panel.maxDisplayDimensions==16)
+                            panel.maxDisplayDimensions=64;
                         int limit = b instanceof TileableLogicDisplay tiled ? tiled.maxDisplayDimensions : 0;
                         int frame = b instanceof TileableLogicDisplay tiled ? tiled.frameSize : 0;
                         screens.add(new Screen(b.localizedName, pixels, b.size, limit, frame, b));

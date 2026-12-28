@@ -67,6 +67,7 @@ public final class Editor extends BaseDialog {
             dither=Math.floorMod(Core.settings.getInt(prefix+"dither",0),3);
             detail=Math.floorMod(Core.settings.getInt(prefix+"detail",0),4);
         }catch(RuntimeException e){Log.warn("[CON] Settings unavailable.");}
+        applyPreset(preset);
         shouldPause=false;
         setFillParent(true);
         var left = new Table(Styles.black8);
@@ -95,47 +96,51 @@ public final class Editor extends BaseDialog {
             options.button(text(ff),()->Core.app.openURI("https://github.com/vlad-rgh/CON-FFmpeg-Library/releases"))
                 .height(42).name("ffLibrary").row();
         }else options.add(text(ff)).left().color(arc.graphics.Color.green).row();
-        options.add(text("presets")).left().color(Pal.accent).padTop(8).row();
-        options.table(t->{
+        Table quality=section(options,"presets");
+        quality.table(t->{
             for(int i=0;i<4;i++){
                 int id=i;
                 t.button(text("mode"+i),Styles.togglet,()->{
-                    preset=id;controls();sizeControls();recalc();
+                    applyPreset(id);controls();sizeControls();recalc();
                 }).height(42).growX().uniformX().minWidth(0).pad(2).name("preset"+i)
                   .disabled(b->busy).checked(b->preset==id);
                 if(i%2==1)t.row();
             }
         }).growX().row();
-        options.labelWrap(()->text("about"+preset)).color(Pal.accent).growX().row();
-        options.add(animation.controls).growX().padBottom(0).row();
-        options.add(text("screen")).left().color(Pal.accent).padTop(14).row();
+        quality.labelWrap(()->text("about"+preset)).color(Pal.accent).growX().row();
+        Table motion=section(options,"animation");
+        motion.labelWrap(()->animation.gif==null?text("noClip"):"").growX().row();
+        motion.add(animation.controls).growX().row();
+        Table display=section(options,"screen");
         for(int i=0;i<screens.size();i++) {
             int id=i;
             var screen=screens.get(i);
-            options.button(screen.label(),Styles.togglet,()->{if(index!=id){index=id; controls(); recalc();}})
+            display.button(screen.label(),Styles.togglet,()->{if(index!=id){index=id; controls(); sizeControls(); recalc();}})
                 .height(42).minWidth(0).checked(b -> index==id).disabled(b->busy)
                 .with(b->b.getLabel().setEllipsis(true)).tooltip(screen.label()).row();
         }
-        options.label(()->board.screen.visible(1)+times+board.screen.visible(1)+" px   /   "
+        display.label(()->board.screen.visible(1)+times+board.screen.visible(1)+" px   /   "
             +board.screen.cells()+times+board.screen.cells()+" "+text("cells")).left().row();
-        options.add(text("scale")).left().color(Pal.accent).padTop(14).row();
-        modeButton(options,"actual",Scale.original);
-        modeButton(options,"fit",Scale.single);
-        modeButton(options,"custom",Scale.custom);
-        options.add(sizes).growX().padBottom(0).row();
+        Table scaleGroup=section(options,"scale");
+        modeButton(scaleGroup,"actual",Scale.original);
+        modeButton(scaleGroup,"fit",Scale.single);
+        modeButton(scaleGroup,"custom",Scale.custom);
+        scaleGroup.add(sizes).growX().padBottom(0).row();
         sizeControls();
-        options.check(text("grid"),board.grid,v->board.grid=v).left().padTop(6).row();
-        options.check(text("white"),board.white,v->{board.white=v;recalc();})
+        Table appearance=section(options,"appearance");
+        appearance.check(text("grid"),board.grid,v->board.grid=v).left().padTop(6).row();
+        appearance.check(text("white"),board.white,v->{board.white=v;recalc();})
             .disabled(b->busy).left().row();
-        options.add(colorOptions).growX().row();
+        appearance.add(colorOptions).growX().row();
         controls();
-        options.button("",()->{cpu=(cpu+1)%4;recalc();}).height(44).minWidth(0).name("cpu")
+        Table processors=section(options,"chips");
+        processors.button("",()->{cpu=(cpu+1)%4;recalc();}).height(44).minWidth(0).name("cpu")
             .with(b->b.getLabel().setText(()->text("cpu"+cpu))).disabled(b->busy || (board.screen.canvas() && !animation.animated())).row();
-        options.labelWrap(()->board.screen.canvas() && !animation.animated()?text("passive"):cpu==3?text("cryo"):text("cpuHint")).color(arc.graphics.Color.lightGray).row();
-        options.check(text("sources"),sources,v->{sources=v;recalc();}).name("sources").left()
+        processors.labelWrap(()->board.screen.canvas() && !animation.animated()?text("passive"):cpu==3?text("cryo"):text("cpuHint")).color(arc.graphics.Color.lightGray).row();
+        processors.check(text("sources"),sources,v->{sources=v;recalc();}).name("sources").checked(b->sources).left()
             .disabled(b->busy || cpu!=3 || (board.screen.canvas() && !animation.animated())).row();
-        options.check(text("compact"),animation.compact,v->{animation.compact=v;recalc();})
-            .left().name("packing").tooltip(text("compactHint")).disabled(b->busy || !animation.animated()).row();
+        processors.check(text("compact"),animation.compact,v->{animation.compact=v;recalc();})
+            .left().name("packing").checked(b->animation.compact).tooltip(text("compactHint")).disabled(b->busy || !animation.animated()).row();
         options.add(text("result")).left().color(Pal.accent).padTop(14).row();
         options.labelWrap(()->summary).left().row();
         options.labelWrap(()->warning).left().row();
@@ -174,6 +179,27 @@ public final class Editor extends BaseDialog {
         });
     }
 
+    private Table section(Table parent,String key){
+        Table content=new Table();
+        content.defaults().growX().padBottom(5);
+        String pref=prefix+"fold."+key;
+        var fold=new arc.scene.ui.layout.Collapser(content,Core.settings.getBool(pref,false));
+        parent.button("",Styles.flatt,()->{
+            fold.toggle(false);
+            Core.settings.put(pref,fold.isCollapsed());
+        }).height(40).padTop(5).name("fold-"+key).with(b->{
+            b.getLabel().setText(()->(fold.isCollapsed()?"[accent]+   ":"[accent]−   ")+text(key)+"[]");
+            b.getLabel().setAlignment(arc.util.Align.left);
+        }).row();
+        parent.add(fold).growX().row();
+        return content;
+    }
+    private void applyPreset(int id){
+        preset=id;
+        if(id==3)return;
+        detail=id; dither=2-id; smooth=true; bezels=true;
+        cpu=0; sources=true; animation.compact=true;
+    }
     private void modeButton(Table t,String key,Scale mode){
         t.button(text(key),Styles.togglet,()->{
             if(scale==mode || busy) return;
@@ -186,7 +212,7 @@ public final class Editor extends BaseDialog {
     private int gridLimit(){
         Screen s=choices.get(index);
         int limit=cap()/s.cells();
-        return Math.max(1,s.limit()>0 ? Math.min(limit,s.limit()) : limit);
+        return Math.max(1,s.limit()>0 ? Math.min(limit,Math.min(s.limit(),animation.animated()?16:64)) : limit);
     }
     private int clamp(int value){ return Math.max(1,Math.min(value,gridLimit())); }
     private void setSize(int x,int y){
@@ -218,6 +244,10 @@ public final class Editor extends BaseDialog {
     private void sizeControls(){
         sizes.clearChildren();
         if(scale==Scale.custom){
+            if(choices.get(index).frame()>0 && !animation.animated()){
+                sizes.table(t->{preset(t,16,16);preset(t,24,24);preset(t,32,32);}).growX().row();
+                sizes.table(t->{preset(t,48,48);preset(t,64,36);preset(t,64,64);}).growX().row();
+            }
             sizes.table(t->{preset(t,2,1); preset(t,1,2); preset(t,2,2);}).growX().padBottom(4).row();
             dimension("columns",true);
             dimension("rows",false);
@@ -251,14 +281,16 @@ public final class Editor extends BaseDialog {
         summary=text("array")+"  "+p.cols()+times+p.rows()+"  ("+(p.cols()*p.rows())+")\n"
             +text("area")+"  "+p.fieldWidth(s.visible(p.cols()))+times+p.fieldHeight(s.visible(p.rows()))+" px\n"
             +text("picture")+"  "+p.width()+times+p.height()+" px";
-        warning=s.limit()>0 && Math.max(p.cols(),p.rows())>s.limit()
-            ? "[scarlet]"+text("limit")+" "+s.limit()+times+s.limit()+"[]" : "";
+        int fieldLimit=Math.min(s.limit(),animation.animated()?16:64);
+        warning=s.limit()>0 && Math.max(p.cols(),p.rows())>fieldLimit
+            ? "[scarlet]"+text("limit")+" "+fieldLimit+times+fieldLimit+"[]" : "";
         if(warning.isEmpty() && Math.max(p.cols(),p.rows())*s.cells()>cap())
             warning="[scarlet]"+text("tooBig")+" ("+cap()+times+cap()+")[]";
         if(warning.isEmpty() && animation.animated() && (animation.gif.count()>120 ||
             (long)s.visible(p.cols())*s.visible(p.rows())*animation.gif.count()>Gif.maxPixels))
             warning="[scarlet]"+text("gifOutput")+"[]";
         invalid=!warning.isEmpty();
+        if(!invalid && s.limit()>0 && Math.max(p.cols(),p.rows())>16)warning="[orange]"+text("xl")+"[]";
         if(invalid) status=warning;
         else if(scale==Scale.custom) status="[accent]"+p.cols()+times+p.rows()+"[]    "
             +text("area")+"  "+p.fieldWidth(s.visible(p.cols()))+times+p.fieldHeight(s.visible(p.rows()))+" px    "
@@ -357,20 +389,20 @@ public final class Editor extends BaseDialog {
         colorOptions.button("",()->{
             if(preset!=3){
                 dither=preset==0?2:preset==1?1:0;
-                detail=0; smooth=true; preset=3; sizeControls();
+                preset=3; sizeControls();
             }else detail=(detail+1)%(animation.animated()?6:4);
             recalc();
         }).name("pixelGroup").growX().height(46).disabled(b->busy)
-          .with(b->b.getLabel().setText(()->text("detail")+" "+(preset==3?(1<<detail)+times+(1<<detail):text("groupAuto"))))
+          .with(b->b.getLabel().setText(()->text("detail")+" "+(preset==3 || !animation.animated()?(1<<detail)+times+(1<<detail):text("groupAuto"))))
           .tooltip(text("group")).row();
         if(s.canvas()){
             colorOptions.button("",()->{
-                if(preset!=3){dither=preset==0?2:preset==1?1:0;detail=0;smooth=true;preset=3;sizeControls();}
+                if(preset!=3){dither=preset==0?2:preset==1?1:0;preset=3;sizeControls();}
                 dither=(dither+1)%3; recalc();
             }).name("paletteMode").growX().height(46).disabled(b->busy)
               .with(b->b.getLabel().setText(()->text("dither"+(preset==3?dither:preset==0?2:preset==1?1:0)))).row();
         }else{
-            if(s.frame()==0)colorOptions.check(text("bezels"),bezels,v->{bezels=v;recalc();})
+            if(s.frame()==0)colorOptions.check(text("bezels"),bezels,v->{preset=3;bezels=v;recalc();})
                 .left().padTop(4).tooltip(text("bezelHint")).disabled(b->busy).row();
             if(s.frame()>0) colorOptions.labelWrap(text("frame")).growX().padTop(6).row();
         }
@@ -394,12 +426,12 @@ public final class Editor extends BaseDialog {
             Vars.ui.showErrorMessage(text("sourceRules"));return;
         }
         var opt=new Generator.Options(board.screen,board.plan,board.white,Picture.Dither.values()[preset==3?dither:preset==0?2:preset==1?1:0],
-            preset==3?1<<detail:1,cap(),micro,logic,cpu==3 && sources);
+            preset==3 || !animation.animated()?1<<detail:1,board.screen.frame()>0 && !animation.animated() && Math.max(board.plan.cols(),board.plan.rows())>32?96:cap(),micro,logic,cpu==3 && sources);
         int id=++request;
         busy=true;
         status=text("working");
         final int mode=preset;
-        final boolean filter=mode==3?scale==Scale.custom && smooth:scale!=Scale.original;
+        final boolean filter=smooth && scale!=Scale.original;
         final Gif clip=animation.animated()?animation.gif:null;
         final boolean loop=animation.loop, compact=animation.compact, withSwitch=animation.withSwitch;
         final int fps=animation.fps();
@@ -433,7 +465,7 @@ public final class Editor extends BaseDialog {
                         if(frames!=null)animation.output(frames);
                         result=ready;
                         status="[accent]"+text("ready")+"[]   "+ready.scheme().width+times+ready.scheme().height
-                            +" "+text("cells")+"    "+text("processors")+" "+ready.chips()
+                            +" "+text("cells")+"    "+text("processors")+" "+ready.chips()+(ready.chips()>256?" [orange]"+text("heavy")+"[]":"")
                             +(clip!=null ? "    "+text("kept")+" × "+clip.count() : "");
                     }catch(RuntimeException | LinkageError e){ status=""; fail(file,"texture",e); }
                     finally{busy=false;}
@@ -477,12 +509,7 @@ public final class Editor extends BaseDialog {
         }
     }
     private static Generator.Result autoImage(SourceImage img,Generator.Options opt,int mode){
-        if(mode==3 || opt.screen().canvas())return Generator.generate(img,opt);
-        int[] steps={1,-12000,-4500,-1500,-400,-100,-24,-1};
-        for(int i=mode==0?0:mode==1?2:4;;i++){
-            try{return Generator.generate(img,opt.withStep(steps[i]));}
-            catch(IllegalArgumentException ex){if(!retry(ex)||i==steps.length-1)throw ex;}
-        }
+        return Generator.generate(img,opt);
     }
 
     private void save(){
@@ -518,13 +545,13 @@ public final class Editor extends BaseDialog {
             key="ffmpeg".equals(err.getMessage())?"ffmpeg":"videoLimit".equals(err.getMessage())?"videoLimit":"videoError";
         else if(file.extension().equalsIgnoreCase("gif") && phase.equals("decode"))
             key="gifLimit".equals(err.getMessage())?"gifLimit":"gifBroken";
-        Log.err("[CON 0.5.0] " + phase + " / " + file.name());
+        Log.err("[CON 0.7.1] " + phase + " / " + file.name());
         Log.err(err);
         String detail=err.getMessage();
         if(detail==null || detail.isBlank() || key.equals("access")) detail=err.getClass().getSimpleName();
         detail=detail.replace('\n',' ').replace('\r',' ');
         if(detail.length()>180) detail=detail.substring(0,177)+"...";
         Vars.ui.showErrorMessage(text(key)+"\n"+file.name().replace("[","[[")+
-            "\n[lightgray]CON 0.5.0 / "+phase+" / "+detail.replace("[","[[")+"[]");
+            "\n[lightgray]CON 0.7.1 / "+phase+" / "+detail.replace("[","[[")+"[]");
     }
 }

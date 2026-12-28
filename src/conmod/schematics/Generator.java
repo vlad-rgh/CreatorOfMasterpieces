@@ -32,7 +32,7 @@ public final class Generator {
         int n=s.pixels(), size=s.cells(), w=p.cols()*size,h=p.rows()*size;
         int pw=s.visible(p.cols()),ph=s.visible(p.rows());
         if(s.limit()>0 && Math.max(p.cols(),p.rows())>s.limit()) throw new IllegalArgumentException("limit");
-        if(Math.max(w,h)>opt.cap() || (long)pw*ph>4_000_000L) throw new IllegalArgumentException("tooBig");
+        if(Math.max(w,h)>opt.cap() || (long)pw*ph>4_145_296L) throw new IllegalArgumentException("tooBig");
         Picture pic=opt.render(src,pw,ph);
         byte[] ids=null;
         int bits=0;
@@ -53,7 +53,7 @@ public final class Generator {
             else if(!tiled) chips.add(Programs.compile(pic,col*n,row*n,n,n,Programs.maxChips-chips.count()),x,y);
             tiles.add(new Stile(s.block(),x,y,data,(byte)0));
         }
-        if(tiled) chips.add(Programs.compile(pic,0,0,pw,ph,Programs.maxChips),0,0);
+        if(tiled) chips.add(Programs.compile(pic,0,0,pw,ph,Math.max(w,h)>32?3072:Programs.maxChips),0,0);
         chips.place(tiles,opt.micro(),opt.logic());
         StringMap tags=StringMap.of("name","!"+src.name(),"description","Создано в Creator of Masterpieces");
         return new Result(new Schematic(tiles,tags,chips.width(),chips.height()),pic,chips.count());

@@ -1,7 +1,7 @@
 name: creator-of-masterpieces
 displayName: "CON — Creator of Masterpieces"
 author: con
-version: 0.5.0
+version: 0.7.1
 main: conmod.Masterpieces
 java: true
 hidden: true
